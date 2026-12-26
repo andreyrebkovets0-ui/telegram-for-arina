@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Web</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        :root {
+            --bg-main: #0e1621; --bg-sec: #17212b; --bg-hover: #202b36;
+            --accent: #5288c1; --text: #f5f5f5; --muted: #7f91a4;
+            --msg-out: #2b5278; --msg-in: #182533; --border: #0b121b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg-main); color: var(--text); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .hidden { display: none !important; }
+        
+        .auth-box { background: var(--bg-sec); padding: 30px; border-radius: 12px; width: 360px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .auth-box h2 { margin-bottom: 10px; font-weight: 500; }
+        .auth-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+        select, input { width: 100%; padding: 12px; margin-bottom: 15px; background: var(--bg-main); border: 1px solid #2b3948; border-radius: 8px; color: white; font-size: 15px; outline: none; }
+        select:focus, input:focus { border-color: var(--accent); }
+        button { width: 100%; padding: 12px; background: var(--accent); border: none; border-radius: 8px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #4677ab; }
+
+        #app { display: flex; width: 100%; height: 100vh; }
+        .sidebar { width: 320px; background: var(--bg-sec); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+        .sidebar-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .stars-badge { background: #2b3948; padding: 4px 10px; border-radius: 12px; font-size: 13px; color: #fbbf24; cursor: pointer; }
+        .admin-btn { background: #dc2626; padding: 9px; margin: 10px; border-radius: 8px; font-size: 13px; text-align: center; cursor: pointer; font-weight: bold; }
+
+        .chat-list { flex: 1; overflow-y: auto; }
+        .chat-item { padding: 12px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.15s; }
+        .chat-item:hover, .chat-item.active { background: var(--bg-hover); }
+        .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+
+        .chat-area { flex: 1; display: flex; flex-direction: column; }
+        .chat-header { padding: 14px 20px; background: var(--bg-sec); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 60%; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; }
+        .msg.in { background: var(--msg-in); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .msg.out { background: var(--msg-out); align-self: flex-end; border-bottom-right-radius: 4px; }
+        
+        .nft-msg-card { border-radius: 12px; padding: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.25); min-width: 210px; }
+        .nft-serial { background: rgba(0,0,0,0.45); padding: 2px 8px; border-radius: 10px; font-size: 11px; font-family: monospace; }
+
+        .input-area { padding: 12px 20px; background: var(--bg-sec); display: flex; gap: 10px; }
+        .input-area input { margin: 0; }
+        .icon-btn { width: auto; padding: 10px 14px; background: #2b3948; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: var(--bg-sec); width: 460px; max-height: 85vh; border-radius: 12px; padding: 20px; overflow-y: auto; }
+        .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+        .nft-card { border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); transition: 0.2s; }
+        .nft-card:hover { transform: translateY(-2px); border-color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+<div id="step-phone" class="auth-box">
+    <h2>Telegram</h2>
+    <p>Выберите страну и введите ваш номер телефона</p>
+    <select id="country" onchange="document.getElementById('phone').value = this.value + ' '">
+        <option value="+7">🇷🇺 Россия (+7)</option>
+        <option value="+888">🏴‍☠️ Анонимный номер (+888)</option>
+        <option value="+1">🇺🇸 США (+1)</option>
+        <option value="+44">🇬🇧 Великобритания (+44)</option>
+        <option value="+49">🇩🇪 Германия (+49)</option>
+        <option value="+375">🇧🇾 Беларусь (+375)</option>
+        <option value="+380">🇺🇦 Украина (+380)</option>
+        <option value="+77">🇰🇿 Казахстан (+77)</option>
+        <option value="+971">🇦🇪 ОАЭ (+971)</option>
+        <option value="+81">🇯🇵 Япония (+81)</option>
+    </select>
+    <input type="text" id="phone" value="+7 " placeholder="Введите номер">
+    <button onclick="checkPhone()">Продолжить</button>
+</div>
+
+<div id="step-2fa" class="auth-box hidden">
+    <h2 id="2fa-title">Облачный пароль</h2>
+    <p id="2fa-desc">Создайте надёжный ПИН-код для защиты аккаунта от взлома при входе.</p>
+    <input type="password" id="pin" placeholder="Облачный ПИН-код (от 4 символов)">
+    <button onclick="login()">Подтвердить</button>
+</div>
+
+<div id="app" class="hidden">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div onclick="openProfile()" style="cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px;">
+                <span id="my-name"></span> <span id="my-prem" class="hidden" style="color:#a855f7; font-size:18px;">★</span>
+            </div>
+            <div class="stars-badge" onclick="openProfile()">⭐ <span id="my-stars">0</span></div>
+        </div>
+        <div id="admin-panel-btn" class="admin-btn hidden" onclick="openAdminPanel()">⚙️ Панель управления</div>
+        <div class="chat-list" id="chat-list"></div>
+    </div>
+
+    <div class="chat-area">
+        <div class="chat-header">
+            <strong id="chat-title">Избранное</strong>
+            <button class="icon-btn" onclick="openGiftModal()">🎁 Подарок / NFT</button>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="input-area">
+            <button class="icon-btn" onclick="openGiftModal()">🎁</button>
+            <input type="text" id="msg-text" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMsg()">
+            <button style="width:auto; padding:10px 20px;" onclick="sendMsg()">➤</button>
+        </div>
+    </div>
+</div>
+
+<div id="profile-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-content">
+        <h3>Мой профиль</h3>
+        <p id="prof-info" style="color:var(--muted); margin: 8px 0;"></p>
+        <h4>Моя коллекция NFT и подарков:</h4>
+        <div class="nft-grid" id="my-inventory"></div>
+        <button style="margin-top:20px; background:#2b3948;" onclick="location.reload()">Выйти</button>
+    </div>
+</div>
+
+<div id="gift-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-content">
+        <h3>Отправить подарок или NFT</h3>
+        <p style="font-size:12px; color:var(--muted);">При покупке NFT сгенерируется уникальный номер и фон редкости</p>
+        <div class="nft-grid" id="gift-shop"></div>
+    </div>
+</div>
+
+<div id="admin-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-content">
+        <h3>Выдача ресурсов пользователям</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:15px;">Укажите номер зарегистрированного пользователя</p>
+        <input type="text" id="adm-target" placeholder="Номер получателя (например, +7 999 123 45 67)">
+        <input type="number" id="adm-stars" placeholder="Количество звёзд для начисления">
+        <select id="adm-gift">
+            <option value="">-- Выберите NFT / Подарок для выдачи --</option>
+        </select>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:15px; font-size:14px;">
+            <input type="checkbox" id="adm-prem" style="width:auto; margin:0;"> Выдать Telegram Premium ★
+        </label>
+        <button onclick="executeAdminGrant()">Выдать ресурсы</button>
+    </div>
+</div>
+
+<script>
+    const socket = typeof io !== 'undefined' ? io() : null;
+    let me = null;
+    let templates = [];
+    let activePeer = null;
+
+    async function checkPhone() {
+        if (window.location.protocol === 'file:') {
+            return alert('Вы открыли файл напрямую! Запустите сервер (node server.js) и откройте http://localhost:3000');
+        }
+        try {
+            const phone = document.getElementById('phone').value;
+            const res = await fetch('/api/check-phone', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone })
+            });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+
+            document.getElementById('step-phone').classList.add('hidden');
+            document.getElementById('step-2fa').classList.remove('hidden');
+            document.getElementById('2fa-title').innerText = data.exists ? 'Введите облачный ПИН-код' : 'Создайте облачный ПИН-код';
+            document.getElementById('2fa-desc').innerText = data.exists
+                ? 'Ваш аккаунт защищён двухэтапной аутентификацией.'
+                : 'Придумайте надёжный ПИН-код, чтобы защитить аккаунт от взлома.';
+        } catch (e) {
+            alert('Не удалось связаться с сервером. Убедитесь, что сервер запущен.');
+        }
+    }
+
+    async function login() {
+        try {
+            const rawPhone = document.getElementById('phone').value;
+            const pin = document.getElementById('pin').value;
+            const res = await fetch('/api/auth', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rawPhone, pin })
+            });
+            const data = await res.json();
+            if (data.error) return alert(data.error);
+
+            me = data.user;
+            templates = data.templates;
+            if (socket) socket.emit('join', me.phone);
+
+            document.getElementById('step-2fa').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+
+            if (me.isAdmin) {
+                document.getElementById('admin-panel-btn').classList.remove('hidden');
+                const sel = document.getElementById('adm-gift');
+                templates.forEach(t => {
+                    sel.innerHTML += '<option value="' + t.id + '">' + t.icon + ' ' + t.name + ' (' + t.type + ')</option>';
+                });
+            }
+
+            updateUI();
+            loadContacts();
+        } catch (e) {
+            alert('Ошибка соединения с сервером при входе.');
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('my-name').innerText = me.name;
+        document.getElementById('my-stars').innerText = me.stars.toLocaleString();
+        if (me.isPremium) document.getElementById('my-prem').classList.remove('hidden');
+    }
+
+    async function loadContacts() {
+        const res = await fetch('/api/users');
+        const users = await res.json();
+        const list = document.getElementById('chat-list');
+        list.innerHTML = '';
+
+        addChatItem(me.phone, 'Избранное', '☁️', true);
+
+        users.forEach(u => {
+            if (u.phone !== me.phone) {
+                addChatItem(u.phone, u.name + (u.isPremium ? ' ★' : ''), u.name.slice(0, 2).toUpperCase(), false);
+            }
+        });
+
+        if (!activePeer) selectPeer(me.phone, 'Избранное');
+    }
+
+    function addChatItem(phone, title, avatar, isSaved) {
+        const div = document.createElement('div');
+        div.className = 'chat-item ' + (activePeer === phone ? 'active' : '');
+        div.onclick = () => selectPeer(phone, title);
+        div.innerHTML = '<div class="avatar">' + avatar + '</div><div><strong>' + title + '</strong><div style="font-size:12px;color:var(--muted)">' + (isSaved ? 'Облачное хранилище' : phone) + '</div></div>';
+        document.getElementById('chat-list').appendChild(div);
+    }
+
+    async function selectPeer(phone, title) {
+        activePeer = phone;
+        document.getElementById('chat-title').innerText = title;
+        loadContacts();
+        const res = await fetch('/api/messages?u1=' + encodeURIComponent(me.phone) + '&u2=' + encodeURIComponent(phone));
+        const msgs = await res.json();
+        const box = document.getElementById('messages');
+        box.innerHTML = '';
+        msgs.forEach(renderMsg);
+    }
+
+    function renderMsg(m) {
+        const isCurrentChat = (m.sender === me.phone && m.receiver === activePeer) || (m.sender === activePeer && m.receiver === me.phone);
+        if (!isCurrentChat) return;
+
+        const box = document.getElementById('messages');
+        const isOut = m.sender === me.phone;
+        const div = document.createElement('div');
+        div.className = 'msg ' + (isOut ? 'out' : 'in');
+
+        if (m.gift) {
+            div.style.background = 'transparent';
+            div.style.padding = '0';
+            div.innerHTML = '<div class="nft-msg-card" style="background: ' + m.gift.bgColor + ';">' +
+                (m.gift.serial ? '<span class="nft-serial">' + m.gift.serial + '</span>' : '') +
+                '<div style="font-size:42px; margin:8px 0;">' + m.gift.icon + '</div>' +
+                '<strong>' + m.gift.name + '</strong>' +
+                '<div style="font-size:11px; opacity:0.85; margin-top:4px;">Фон: ' + m.gift.bgName + '</div>' +
+                '<div style="font-size:10px; opacity:0.75;">' + m.gift.rarity + '</div>' +
+                '</div>';
+        } else {
+            div.innerText = m.text;
+        }
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMsg() {
+        const input = document.getElementById('msg-text');
+        if (!input.value.trim() || !activePeer || !socket) return;
+        socket.emit('send_message', { sender: me.phone, receiver: activePeer, text: input.value });
+        input.value = '';
+    }
+
+    function openProfile() {
+        document.getElementById('prof-info').innerText = me.displayPhone + ' • Звёзд: ' + me.stars.toLocaleString();
+        const grid = document.getElementById('my-inventory');
+        grid.innerHTML = '';
+        me.inventory.forEach(item => {
+            grid.innerHTML += '<div class="nft-card" style="background: ' + item.bgColor + ';">' +
+                (item.serial ? '<span class="nft-serial">' + item.serial + '</span>' : '') +
+                '<div style="font-size:32px; margin:6px 0;">' + item.icon + '</div>' +
+                '<strong style="font-size:13px;">' + item.name + '</strong>' +
+                '<div style="font-size:10px; opacity:0.85;">' + item.bgName + '</div>' +
+                '</div>';
+        });
+        document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function openGiftModal() {
+        const grid = document.getElementById('gift-shop');
+        grid.innerHTML = '';
+        templates.forEach(t => {
+            const inInv = me.inventory.some(i => i.id === t.id);
+            const card = document.createElement('div');
+            card.className = 'nft-card';
+            card.style.background = '#0e1621';
+            card.innerHTML = '<div style="font-size:32px;">' + t.icon + '</div>' +
+                '<strong style="font-size:13px;">' + t.name + '</strong>' +
+                '<div style="font-size:12px; color:#fbbf24; margin-top:4px;">' + (inInv ? 'Из коллекции (Бесплатно)' : t.price + ' ⭐') + '</div>';
+            card.onclick = () => {
+                if (socket) socket.emit('send_message', { sender: me.phone, receiver: activePeer, giftTemplateId: t.id });
+                document.getElementById('gift-modal').classList.add('hidden');
+            };
+            grid.appendChild(card);
+        });
+        document.getElementById('gift-modal').classList.remove('hidden');
+    }
+
+    function openAdminPanel() {
+        document.getElementById('admin-modal').classList.remove('hidden');
+    }
+
+    async function executeAdminGrant() {
+        const targetPhone = document.getElementById('adm-target').value;
+        const addStars = document.getElementById('adm-stars').value;
+        const grantGiftId = document.getElementById('adm-gift').value;
+        const grantPremium = document.getElementById('adm-prem').checked;
+
+        const res = await fetch('/api/admin/grant', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ adminPhone: me.phone, targetPhone, addStars, grantPremium, grantGiftId })
+        });
+        const data = await res.json();
+        alert(data.error || data.message);
+        if (data.success) document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    if (socket) {
+        socket.on('new_message', renderMsg);
+        socket.on('user_joined', loadContacts);
+        socket.on('error_msg', alert);
+        socket.on('profile_updated', (upd) => {
+            me.stars = upd.stars;
+            me.isPremium = upd.isPremium;
+            me.inventory = upd.inventory;
+            updateUI();
+        });
+    }
+</script>
+</body>
+</html>
