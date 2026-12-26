@@ -11,97 +11,138 @@
             --accent: #5288c1; --text: #f5f5f5; --muted: #7f91a4;
             --msg-out: #2b5278; --msg-in: #182533; --border: #0b121b;
         }
+        body.light-theme {
+            --bg-main: #e7ebf0; --bg-sec: #ffffff; --bg-hover: #f1f5f9;
+            --accent: #3390ec; --text: #0f172a; --muted: #64748b;
+            --msg-out: #eeffde; --msg-in: #ffffff; --border: #e2e8f0;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: var(--bg-main); color: var(--text); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
         .hidden { display: none !important; }
         
-        .auth-box { background: var(--bg-sec); padding: 30px; border-radius: 12px; width: 360px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-        .auth-box h2 { margin-bottom: 10px; font-weight: 500; }
+        .auth-box { background: var(--bg-sec); padding: 30px; border-radius: 14px; width: 370px; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+        .auth-box h2 { margin-bottom: 8px; }
         .auth-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-        select, input { width: 100%; padding: 12px; margin-bottom: 15px; background: var(--bg-main); border: 1px solid #2b3948; border-radius: 8px; color: white; font-size: 15px; outline: none; }
+        select, input, textarea { width: 100%; padding: 12px; margin-bottom: 14px; background: var(--bg-main); border: 1px solid #2b3948; border-radius: 8px; color: var(--text); font-size: 15px; outline: none; }
         select:focus, input:focus { border-color: var(--accent); }
-        button { width: 100%; padding: 12px; background: var(--accent); border: none; border-radius: 8px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        button:hover { background: #4677ab; }
+        button { width: 100%; padding: 12px; background: var(--accent); border: none; border-radius: 8px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+        button:hover { opacity: 0.9; }
 
         #app { display: flex; width: 100%; height: 100vh; }
-        .sidebar { width: 320px; background: var(--bg-sec); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
-        .sidebar-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-        .stars-badge { background: #2b3948; padding: 4px 10px; border-radius: 12px; font-size: 13px; color: #fbbf24; cursor: pointer; }
-        .admin-btn { background: #dc2626; padding: 9px; margin: 10px; border-radius: 8px; font-size: 13px; text-align: center; cursor: pointer; font-weight: bold; }
+        .sidebar { width: 340px; background: var(--bg-sec); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+        .sidebar-top { padding: 12px 15px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+        .profile-bar { display: flex; justify-content: space-between; align-items: center; }
+        .stars-badge { background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.4); padding: 4px 10px; border-radius: 12px; font-size: 13px; color: #f59e0b; cursor: pointer; font-weight: 600; }
+        
+        .action-row { display: flex; gap: 6px; }
+        .mini-btn { flex: 1; padding: 7px 6px; font-size: 12px; background: var(--bg-main); color: var(--text); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+        .mini-btn:hover { background: var(--bg-hover); }
+        .admin-btn { background: #dc2626; color: white; border: none; }
+
+        .search-box { position: relative; }
+        .search-box input { margin: 0; padding: 9px 12px; font-size: 14px; border-radius: 20px; }
+        .search-clear { position: absolute; right: 12px; top: 9px; cursor: pointer; color: var(--muted); font-size: 14px; }
 
         .chat-list { flex: 1; overflow-y: auto; }
-        .chat-item { padding: 12px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.15s; }
+        .section-label { padding: 8px 15px 4px; font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+        .chat-item { padding: 10px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
         .chat-item:hover, .chat-item.active { background: var(--bg-hover); }
-        .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+        .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 17px; flex-shrink: 0; }
 
-        .chat-area { flex: 1; display: flex; flex-direction: column; }
-        .chat-header { padding: 14px 20px; background: var(--bg-sec); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); }
+        .chat-header { padding: 12px 20px; background: var(--bg-sec); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
         .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .msg { max-width: 60%; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; }
+        .msg { max-width: 65%; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; }
         .msg.in { background: var(--msg-in); align-self: flex-start; border-bottom-left-radius: 4px; }
         .msg.out { background: var(--msg-out); align-self: flex-end; border-bottom-right-radius: 4px; }
+        .msg-sender { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 3px; }
         
-        .nft-msg-card { border-radius: 12px; padding: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.25); min-width: 210px; }
+        .nft-msg-card { border-radius: 14px; padding: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.25); min-width: 210px; color: white; }
         .nft-serial { background: rgba(0,0,0,0.45); padding: 2px 8px; border-radius: 10px; font-size: 11px; font-family: monospace; }
 
-        .input-area { padding: 12px 20px; background: var(--bg-sec); display: flex; gap: 10px; }
+        .input-area { padding: 12px 20px; background: var(--bg-sec); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
         .input-area input { margin: 0; }
-        .icon-btn { width: auto; padding: 10px 14px; background: #2b3948; }
+        .icon-btn { width: auto; padding: 10px 14px; background: var(--bg-main); color: var(--text); border: 1px solid var(--border); }
 
         .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; justify-content: center; align-items: center; z-index: 100; }
-        .modal-content { background: var(--bg-sec); width: 460px; max-height: 85vh; border-radius: 12px; padding: 20px; overflow-y: auto; }
-        .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
-        .nft-card { border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); transition: 0.2s; }
-        .nft-card:hover { transform: translateY(-2px); border-color: #fbbf24; }
+        .modal-content { background: var(--bg-sec); width: 480px; max-width: 95vw; max-height: 85vh; border-radius: 14px; padding: 22px; overflow-y: auto; }
+        .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+        .nft-card { border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); color: white; }
+        .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg-main); border-radius: 8px; margin-bottom: 8px; }
     </style>
 </head>
 <body>
 
+<!-- Экран 1: Ввод номера с автоформатированием пробелов -->
 <div id="step-phone" class="auth-box">
     <h2>Telegram</h2>
     <p>Выберите страну и введите ваш номер телефона</p>
-    <select id="country" onchange="document.getElementById('phone').value = this.value + ' '">
+    <select id="country" onchange="onCountryChange()">
         <option value="+7">🇷🇺 Россия (+7)</option>
         <option value="+888">🏴‍☠️ Анонимный номер (+888)</option>
         <option value="+1">🇺🇸 США (+1)</option>
-        <option value="+44">🇬🇧 Великобритания (+44)</option>
-        <option value="+49">🇩🇪 Германия (+49)</option>
         <option value="+375">🇧🇾 Беларусь (+375)</option>
         <option value="+380">🇺🇦 Украина (+380)</option>
         <option value="+77">🇰🇿 Казахстан (+77)</option>
         <option value="+971">🇦🇪 ОАЭ (+971)</option>
-        <option value="+81">🇯🇵 Япония (+81)</option>
+        <option value="+44">🇬🇧 Великобритания (+44)</option>
+        <option value="+49">🇩🇪 Германия (+49)</option>
     </select>
-    <input type="text" id="phone" value="+7 " placeholder="Введите номер">
+    <input type="text" id="phone" value="+7 " oninput="formatPhoneInput(this)" placeholder="+7 999 123 45 67">
     <button onclick="checkPhone()">Продолжить</button>
+    <button id="back-to-app-btn" class="hidden" style="margin-top:10px; background:#2b3948;" onclick="cancelAddAccount()">Отмена (вернуться в чат)</button>
 </div>
 
+<!-- Экран 2: Облачный пароль -->
 <div id="step-2fa" class="auth-box hidden">
     <h2 id="2fa-title">Облачный пароль</h2>
-    <p id="2fa-desc">Создайте надёжный ПИН-код для защиты аккаунта от взлома при входе.</p>
-    <input type="password" id="pin" placeholder="Облачный ПИН-код (от 4 символов)">
-    <button onclick="login()">Подтвердить</button>
+    <p id="2fa-desc">Введите ПИН-код для защиты аккаунта</p>
+    <input type="password" id="pin" placeholder="Облачный ПИН-код (от 4 символов)" onkeypress="if(event.key==='Enter') login()">
+    <button onclick="login()">Войти</button>
 </div>
 
+<!-- Основной интерфейс -->
 <div id="app" class="hidden">
     <div class="sidebar">
-        <div class="sidebar-header">
-            <div onclick="openProfile()" style="cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px;">
-                <span id="my-name"></span> <span id="my-prem" class="hidden" style="color:#a855f7; font-size:18px;">★</span>
+        <div class="sidebar-top">
+            <div class="profile-bar">
+                <div onclick="openProfile()" style="cursor:pointer;">
+                    <strong id="my-name"></strong> <span id="my-prem" class="hidden" style="color:#a855f7;">★</span>
+                    <div id="my-username-badge" style="font-size:12px; color:var(--accent);"></div>
+                </div>
+                <div class="stars-badge" onclick="openProfile()">⭐ <span id="my-stars">0</span></div>
             </div>
-            <div class="stars-badge" onclick="openProfile()">⭐ <span id="my-stars">0</span></div>
+
+            <div class="action-row">
+                <button class="mini-btn" onclick="openCreateRoomModal()">+ Создать</button>
+                <button class="mini-btn" onclick="openSettingsModal()">⚙️ Настройки</button>
+                <button class="mini-btn" onclick="openAccountsModal()">👤 Аккаунты (<span id="acc-count">1</span>/2)</button>
+                <button id="admin-panel-btn" class="mini-btn admin-btn hidden" onclick="openAdminPanel()">🛡️ Админ</button>
+            </div>
+
+            <!-- Глобальный поиск по @username или номеру -->
+            <div class="search-box">
+                <input type="text" id="global-search" placeholder="Поиск по @username или номеру..." oninput="handleSearch(this.value)">
+                <span id="search-clear" class="search-clear hidden" onclick="clearSearch()">✕</span>
+            </div>
         </div>
-        <div id="admin-panel-btn" class="admin-btn hidden" onclick="openAdminPanel()">⚙️ Панель управления</div>
+
         <div class="chat-list" id="chat-list"></div>
     </div>
 
     <div class="chat-area">
         <div class="chat-header">
-            <strong id="chat-title">Избранное</strong>
-            <button class="icon-btn" onclick="openGiftModal()">🎁 Подарок / NFT</button>
+            <div>
+                <strong id="chat-title">Избранное</strong>
+                <div id="chat-subtitle" style="font-size:12px; color:var(--muted);">облачное хранилище</div>
+            </div>
+            <button class="icon-btn" onclick="openGiftModal()">🎁 Магазин NFT / Подарок</button>
         </div>
         <div class="messages" id="messages"></div>
-        <div class="input-area">
+        <div id="channel-readonly-banner" class="hidden" style="padding:14px; text-align:center; background:var(--bg-sec); color:var(--muted); font-size:13px; border-top:1px solid var(--border);">
+            📢 Это канал. Публиковать записи может только его создатель.
+        </div>
+        <div class="input-area" id="input-area">
             <button class="icon-btn" onclick="openGiftModal()">🎁</button>
             <input type="text" id="msg-text" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMsg()">
             <button style="width:auto; padding:10px 20px;" onclick="sendMsg()">➤</button>
@@ -109,30 +150,74 @@
     </div>
 </div>
 
+<!-- Профиль и коллекция NFT -->
 <div id="profile-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-content">
         <h3>Мой профиль</h3>
-        <p id="prof-info" style="color:var(--muted); margin: 8px 0;"></p>
+        <p id="prof-info" style="color:var(--muted); margin: 6px 0; font-size:14px;"></p>
+        <p id="prof-bio" style="font-size:14px; margin-bottom:12px;"></p>
         <h4>Моя коллекция NFT и подарков:</h4>
         <div class="nft-grid" id="my-inventory"></div>
-        <button style="margin-top:20px; background:#2b3948;" onclick="location.reload()">Выйти</button>
     </div>
 </div>
 
+<!-- Магазин и отправка NFT -->
 <div id="gift-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-content">
-        <h3>Отправить подарок или NFT</h3>
-        <p style="font-size:12px; color:var(--muted);">При покупке NFT сгенерируется уникальный номер и фон редкости</p>
+        <h3>Магазин NFT и подарков</h3>
+        <p style="font-size:12px; color:var(--muted);">При покупке NFT генерируется уникальный серийный номер и случайный редкий фон</p>
         <div class="nft-grid" id="gift-shop"></div>
     </div>
 </div>
 
+<!-- Создание группы или канала -->
+<div id="room-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-content">
+        <h3>Создать группу или канал</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">В группе пишут все, в канале — только вы</p>
+        <select id="room-type">
+            <option value="group">👥 Публичная группа</option>
+            <option value="channel">📢 Публичный канал</option>
+        </select>
+        <input type="text" id="room-title" placeholder="Название группы или канала">
+        <button onclick="createRoom()">Создать</button>
+    </div>
+</div>
+
+<!-- Настройки профиля -->
+<div id="settings-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-content">
+        <h3>Настройки профиля</h3>
+        <label style="font-size:12px; color:var(--muted);">Имя:</label>
+        <input type="text" id="set-name" placeholder="Ваше имя">
+        <label style="font-size:12px; color:var(--muted);">Юзернейм (для поиска по @username):</label>
+        <input type="text" id="set-username" placeholder="например, arina_top">
+        <label style="font-size:12px; color:var(--muted);">О себе:</label>
+        <input type="text" id="set-bio" placeholder="Пару слов о себе">
+        <label style="font-size:12px; color:var(--muted);">Сменить облачный ПИН-код (оставьте пустым, если не меняете):</label>
+        <input type="password" id="set-pin" placeholder="Новый ПИН-код">
+        <button onclick="saveSettings()">Сохранить изменения</button>
+        <button style="margin-top:10px; background:#2b3948;" onclick="toggleTheme()">🌓 Переключить светлую / тёмную тему</button>
+    </div>
+</div>
+
+<!-- Менеджер аккаунтов (лимит 2 аккаунта) -->
+<div id="accounts-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-content">
+        <h3>Мои аккаунты (максимум 2)</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">На одном устройстве можно держать не более 2 аккаунтов</p>
+        <div id="accounts-list"></div>
+        <button id="add-acc-btn" onclick="startAddAccount()">+ Добавить второй аккаунт</button>
+    </div>
+</div>
+
+<!-- Скрытая админ-панель (только +888 0000 0000) -->
 <div id="admin-modal" class="modal hidden" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-content">
-        <h3>Выдача ресурсов пользователям</h3>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:15px;">Укажите номер зарегистрированного пользователя</p>
-        <input type="text" id="adm-target" placeholder="Номер получателя (например, +7 999 123 45 67)">
-        <input type="number" id="adm-stars" placeholder="Количество звёзд для начисления">
+        <h3>Панель управления (Admin)</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Введите номер телефона или @username пользователя</p>
+        <input type="text" id="adm-target" placeholder="+7 999 123 45 67 или @username">
+        <input type="number" id="adm-stars" placeholder="Начислить звёзд (например, 50000)">
         <select id="adm-gift">
             <option value="">-- Выберите NFT / Подарок для выдачи --</option>
         </select>
@@ -144,17 +229,93 @@
 </div>
 
 <script>
-    const socket = typeof io !== 'undefined' ? io() : null;
+    const socket = io();
     let me = null;
     let templates = [];
-    let activePeer = null;
+    let activeTarget = null;
+    let activeTargetMeta = null;
+    let searchTimer = null;
+
+    // Умное автоформатирование номера телефона с пробелами
+    function formatPhoneInput(input) {
+        const countryCode = document.getElementById('country').value;
+        let digits = input.value.replace(/\D/g, '');
+        const codeDigits = countryCode.replace(/\D/g, '');
+
+        if (!digits.startsWith(codeDigits)) {
+            digits = codeDigits + digits;
+        }
+
+        const rest = digits.slice(codeDigits.length);
+        let formatted = countryCode;
+
+        if (countryCode === '+888') {
+            // Формат +888 0000 0000
+            const p1 = rest.slice(0, 4);
+            const p2 = rest.slice(4, 8);
+            if (p1) formatted += ' ' + p1;
+            if (p2) formatted += ' ' + p2;
+        } else if (countryCode === '+7' || countryCode === '+1') {
+            // Формат +7 999 123 45 67
+            const p1 = rest.slice(0, 3);
+            const p2 = rest.slice(3, 6);
+            const p3 = rest.slice(6, 8);
+            const p4 = rest.slice(8, 10);
+            if (p1) formatted += ' ' + p1;
+            if (p2) formatted += ' ' + p2;
+            if (p3) formatted += ' ' + p3;
+            if (p4) formatted += ' ' + p4;
+        } else {
+            // Универсальный формат по 3-4 цифры
+            const p1 = rest.slice(0, 3);
+            const p2 = rest.slice(3, 6);
+            const p3 = rest.slice(6, 10);
+            if (p1) formatted += ' ' + p1;
+            if (p2) formatted += ' ' + p2;
+            if (p3) formatted += ' ' + p3;
+        }
+
+        input.value = formatted + (rest.length === 0 ? ' ' : '');
+    }
+
+    function onCountryChange() {
+        const code = document.getElementById('country').value;
+        document.getElementById('phone').value = code + ' ';
+    }
+
+    // Управление мультиаккаунтами (не более 2 на устройстве)
+    function getSavedAccounts() {
+        return JSON.parse(localStorage.getItem('tg_saved_accounts') || '[]');
+    }
+
+    function saveAccountSlot(userObj, pin) {
+        let accs = getSavedAccounts();
+        const idx = accs.findIndex(a => a.phone === userObj.phone);
+        if (idx !== -1) {
+            accs[idx] = { phone: userObj.phone, displayPhone: userObj.displayPhone, name: userObj.name, pin };
+        } else {
+            if (accs.length >= 2) {
+                alert('Достигнут лимит: можно хранить не более 2 аккаунтов на одном устройстве!');
+                return false;
+            }
+            accs.push({ phone: userObj.phone, displayPhone: userObj.displayPhone, name: userObj.name, pin });
+        }
+        localStorage.setItem('tg_saved_accounts', JSON.stringify(accs));
+        return true;
+    }
 
     async function checkPhone() {
         if (window.location.protocol === 'file:') {
-            return alert('Вы открыли файл напрямую! Запустите сервер (node server.js) и откройте http://localhost:3000');
+            return alert('Откройте мессенджер через адрес сервера (http://localhost:3000 или вашу ссылку Render)!');
         }
         try {
             const phone = document.getElementById('phone').value;
+            const clean = phone.replace(/\s+/g, '').trim();
+            const accs = getSavedAccounts();
+            if (!accs.some(a => a.phone === clean) && accs.length >= 2) {
+                return alert('На этом устройстве уже добавлено 2 аккаунта. Удалите один в меню «Аккаунты», чтобы войти в новый.');
+            }
+
             const res = await fetch('/api/check-phone', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ phone })
@@ -166,82 +327,138 @@
             document.getElementById('step-2fa').classList.remove('hidden');
             document.getElementById('2fa-title').innerText = data.exists ? 'Введите облачный ПИН-код' : 'Создайте облачный ПИН-код';
             document.getElementById('2fa-desc').innerText = data.exists
-                ? 'Ваш аккаунт защищён двухэтапной аутентификацией.'
+                ? 'Введите ваш облачный пароль для входа.'
                 : 'Придумайте надёжный ПИН-код, чтобы защитить аккаунт от взлома.';
         } catch (e) {
-            alert('Не удалось связаться с сервером. Убедитесь, что сервер запущен.');
+            alert('Нет связи с сервером.');
         }
     }
 
-    async function login() {
-        try {
-            const rawPhone = document.getElementById('phone').value;
-            const pin = document.getElementById('pin').value;
-            const res = await fetch('/api/auth', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ rawPhone, pin })
+    async function login(overridePhone, overridePin) {
+        const rawPhone = overridePhone || document.getElementById('phone').value;
+        const pin = overridePin || document.getElementById('pin').value;
+        const res = await fetch('/api/auth', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rawPhone, pin })
+        });
+        const data = await res.json();
+        if (data.error) return alert(data.error);
+
+        if (!saveAccountSlot(data.user, pin)) return;
+
+        me = data.user;
+        templates = data.templates;
+        socket.emit('join', me.phone);
+
+        document.getElementById('step-phone').classList.add('hidden');
+        document.getElementById('step-2fa').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+
+        if (me.isAdmin) {
+            document.getElementById('admin-panel-btn').classList.remove('hidden');
+            const sel = document.getElementById('adm-gift');
+            sel.innerHTML = '<option value="">-- Выберите NFT / Подарок для выдачи --</option>';
+            templates.forEach(t => {
+                sel.innerHTML += `<option value="${t.id}">${t.icon} ${t.name} (${t.type})</option>`;
             });
-            const data = await res.json();
-            if (data.error) return alert(data.error);
-
-            me = data.user;
-            templates = data.templates;
-            if (socket) socket.emit('join', me.phone);
-
-            document.getElementById('step-2fa').classList.add('hidden');
-            document.getElementById('app').classList.remove('hidden');
-
-            if (me.isAdmin) {
-                document.getElementById('admin-panel-btn').classList.remove('hidden');
-                const sel = document.getElementById('adm-gift');
-                templates.forEach(t => {
-                    sel.innerHTML += '<option value="' + t.id + '">' + t.icon + ' ' + t.name + ' (' + t.type + ')</option>';
-                });
-            }
-
-            updateUI();
-            loadContacts();
-        } catch (e) {
-            alert('Ошибка соединения с сервером при входе.');
+        } else {
+            document.getElementById('admin-panel-btn').classList.add('hidden');
         }
+
+        updateUI();
+        loadChats();
     }
 
     function updateUI() {
         document.getElementById('my-name').innerText = me.name;
+        document.getElementById('my-username-badge').innerText = me.username ? '@' + me.username : me.displayPhone;
         document.getElementById('my-stars').innerText = me.stars.toLocaleString();
+        document.getElementById('acc-count').innerText = getSavedAccounts().length;
         if (me.isPremium) document.getElementById('my-prem').classList.remove('hidden');
+        else document.getElementById('my-prem').classList.add('hidden');
     }
 
-    async function loadContacts() {
-        const res = await fetch('/api/users');
-        const users = await res.json();
+    // Глобальный поиск по @username и номеру
+    function handleSearch(val) {
+        const clearBtn = document.getElementById('search-clear');
+        if (val.trim()) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+
+        clearTimeout(searchTimer);
+        if (!val.trim()) {
+            loadChats();
+            return;
+        }
+        searchTimer = setTimeout(async () => {
+            const res = await fetch('/api/search?q=' + encodeURIComponent(val.trim()));
+            const users = await res.json();
+            const list = document.getElementById('chat-list');
+            list.innerHTML = '<div class="section-label">Результаты поиска</div>';
+            if (users.length === 0) {
+                list.innerHTML += '<div style="padding:15px; color:var(--muted); font-size:13px;">Никого не найдено</div>';
+                return;
+            }
+            users.forEach(u => {
+                addChatItem(u.phone, `${u.name} ${u.isPremium ? '★' : ''}`, u.username ? '@' + u.username : u.displayPhone, u.name[0], u);
+            });
+        }, 250);
+    }
+
+    function clearSearch() {
+        document.getElementById('global-search').value = '';
+        document.getElementById('search-clear').classList.add('hidden');
+        loadChats();
+    }
+
+    async function loadChats() {
+        if (document.getElementById('global-search').value.trim()) return;
+        const res = await fetch('/api/chats');
+        const { users, rooms } = await res.json();
         const list = document.getElementById('chat-list');
         list.innerHTML = '';
 
-        addChatItem(me.phone, 'Избранное', '☁️', true);
+        addChatItem(me.phone, 'Избранное', 'облачное хранилище', '☁️', { type: 'saved' });
 
+        if (rooms.length > 0) {
+            list.innerHTML += '<div class="section-label">Группы и каналы</div>';
+            rooms.forEach(r => {
+                const sub = r.type === 'channel' ? 'Канал' : 'Группа';
+                addChatItem(r.id, r.title, sub, r.avatar, r);
+            });
+        }
+
+        list.innerHTML += '<div class="section-label">Контакты</div>';
         users.forEach(u => {
             if (u.phone !== me.phone) {
-                addChatItem(u.phone, u.name + (u.isPremium ? ' ★' : ''), u.name.slice(0, 2).toUpperCase(), false);
+                const sub = u.username ? `@${u.username} • ${u.displayPhone}` : u.displayPhone;
+                addChatItem(u.phone, `${u.name} ${u.isPremium ? '★' : ''}`, sub, u.name[0], u);
             }
         });
 
-        if (!activePeer) selectPeer(me.phone, 'Избранное');
+        if (!activeTarget) selectTarget(me.phone, 'Избранное', 'облачное хранилище', { type: 'saved' });
     }
 
-    function addChatItem(phone, title, avatar, isSaved) {
+    function addChatItem(id, title, subtitle, avatar, meta) {
         const div = document.createElement('div');
-        div.className = 'chat-item ' + (activePeer === phone ? 'active' : '');
-        div.onclick = () => selectPeer(phone, title);
-        div.innerHTML = '<div class="avatar">' + avatar + '</div><div><strong>' + title + '</strong><div style="font-size:12px;color:var(--muted)">' + (isSaved ? 'Облачное хранилище' : phone) + '</div></div>';
+        div.className = `chat-item ${activeTarget === id ? 'active' : ''}`;
+        div.onclick = () => selectTarget(id, title, subtitle, meta);
+        div.innerHTML = `<div class="avatar">${avatar}</div><div style="overflow:hidden;"><strong>${title}</strong><div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subtitle}</div></div>`;
         document.getElementById('chat-list').appendChild(div);
     }
 
-    async function selectPeer(phone, title) {
-        activePeer = phone;
+    async function selectTarget(id, title, subtitle, meta) {
+        activeTarget = id;
+        activeTargetMeta = meta;
         document.getElementById('chat-title').innerText = title;
-        loadContacts();
-        const res = await fetch('/api/messages?u1=' + encodeURIComponent(me.phone) + '&u2=' + encodeURIComponent(phone));
+        document.getElementById('chat-subtitle').innerText = subtitle;
+
+        // Если это канал и мы не создатель — скрываем поле ввода
+        const isReadonlyChannel = meta && meta.type === 'channel' && meta.creatorPhone !== me.phone;
+        document.getElementById('input-area').classList.toggle('hidden', isReadonlyChannel);
+        document.getElementById('channel-readonly-banner').classList.toggle('hidden', !isReadonlyChannel);
+
+        loadChats();
+        const res = await fetch(`/api/messages?u1=${encodeURIComponent(me.phone)}&target=${encodeURIComponent(id)}`);
         const msgs = await res.json();
         const box = document.getElementById('messages');
         box.innerHTML = '';
@@ -249,26 +466,36 @@
     }
 
     function renderMsg(m) {
-        const isCurrentChat = (m.sender === me.phone && m.receiver === activePeer) || (m.sender === activePeer && m.receiver === me.phone);
-        if (!isCurrentChat) return;
+        const isCurrentRoom = activeTarget && activeTarget.startsWith('room_') && m.receiver === activeTarget;
+        const isCurrentDirect = activeTarget && !activeTarget.startsWith('room_') &&
+            ((m.sender === me.phone && m.receiver === activeTarget) || (m.sender === activeTarget && m.receiver === me.phone));
+        if (!isCurrentRoom && !isCurrentDirect) return;
 
         const box = document.getElementById('messages');
         const isOut = m.sender === me.phone;
         const div = document.createElement('div');
-        div.className = 'msg ' + (isOut ? 'out' : 'in');
+        div.className = `msg ${isOut ? 'out' : 'in'}`;
+
+        let senderHeader = '';
+        if (isCurrentRoom && !isOut) {
+            senderHeader = `<div class="msg-sender">${m.senderName || m.sender} ${m.senderUsername ? '(@' + m.senderUsername + ')' : ''}</div>`;
+        }
 
         if (m.gift) {
             div.style.background = 'transparent';
             div.style.padding = '0';
-            div.innerHTML = '<div class="nft-msg-card" style="background: ' + m.gift.bgColor + ';">' +
-                (m.gift.serial ? '<span class="nft-serial">' + m.gift.serial + '</span>' : '') +
-                '<div style="font-size:42px; margin:8px 0;">' + m.gift.icon + '</div>' +
-                '<strong>' + m.gift.name + '</strong>' +
-                '<div style="font-size:11px; opacity:0.85; margin-top:4px;">Фон: ' + m.gift.bgName + '</div>' +
-                '<div style="font-size:10px; opacity:0.75;">' + m.gift.rarity + '</div>' +
-                '</div>';
+            div.innerHTML = `
+                ${senderHeader}
+                <div class="nft-msg-card" style="background: ${m.gift.bgColor};">
+                    ${m.gift.serial ? `<span class="nft-serial">${m.gift.serial}</span>` : ''}
+                    <div style="font-size:44px; margin:8px 0;">${m.gift.icon}</div>
+                    <strong>${m.gift.name}</strong>
+                    <div style="font-size:11px; opacity:0.9; margin-top:4px;">Фон: ${m.gift.bgName}</div>
+                    <div style="font-size:10px; opacity:0.75;">${m.gift.rarity}</div>
+                </div>
+            `;
         } else {
-            div.innerText = m.text;
+            div.innerHTML = `${senderHeader}<div>${m.text}</div>`;
         }
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
@@ -276,22 +503,25 @@
 
     function sendMsg() {
         const input = document.getElementById('msg-text');
-        if (!input.value.trim() || !activePeer || !socket) return;
-        socket.emit('send_message', { sender: me.phone, receiver: activePeer, text: input.value });
+        if (!input.value.trim() || !activeTarget) return;
+        socket.emit('send_message', { sender: me.phone, receiver: activeTarget, text: input.value });
         input.value = '';
     }
 
     function openProfile() {
-        document.getElementById('prof-info').innerText = me.displayPhone + ' • Звёзд: ' + me.stars.toLocaleString();
+        document.getElementById('prof-info').innerText = `${me.displayPhone} • @${me.username} • Звёзд: ${me.stars.toLocaleString()}`;
+        document.getElementById('prof-bio').innerText = me.bio ? 'О себе: ' + me.bio : '';
         const grid = document.getElementById('my-inventory');
         grid.innerHTML = '';
         me.inventory.forEach(item => {
-            grid.innerHTML += '<div class="nft-card" style="background: ' + item.bgColor + ';">' +
-                (item.serial ? '<span class="nft-serial">' + item.serial + '</span>' : '') +
-                '<div style="font-size:32px; margin:6px 0;">' + item.icon + '</div>' +
-                '<strong style="font-size:13px;">' + item.name + '</strong>' +
-                '<div style="font-size:10px; opacity:0.85;">' + item.bgName + '</div>' +
-                '</div>';
+            grid.innerHTML += `
+                <div class="nft-card" style="background: ${item.bgColor};">
+                    ${item.serial ? `<span class="nft-serial">${item.serial}</span>` : ''}
+                    <div style="font-size:32px; margin:6px 0;">${item.icon}</div>
+                    <strong style="font-size:13px;">${item.name}</strong>
+                    <div style="font-size:10px; opacity:0.85;">${item.bgName}</div>
+                </div>
+            `;
         });
         document.getElementById('profile-modal').classList.remove('hidden');
     }
@@ -304,11 +534,14 @@
             const card = document.createElement('div');
             card.className = 'nft-card';
             card.style.background = '#0e1621';
-            card.innerHTML = '<div style="font-size:32px;">' + t.icon + '</div>' +
-                '<strong style="font-size:13px;">' + t.name + '</strong>' +
-                '<div style="font-size:12px; color:#fbbf24; margin-top:4px;">' + (inInv ? 'Из коллекции (Бесплатно)' : t.price + ' ⭐') + '</div>';
+            card.innerHTML = `
+                <div style="font-size:32px;">${t.icon}</div>
+                <strong style="font-size:13px;">${t.name}</strong>
+                <div style="font-size:11px; color:#94a3b8;">${t.type}</div>
+                <div style="font-size:12px; color:#fbbf24; margin-top:4px; font-weight:600;">${inInv ? 'В коллекции (0 ⭐)' : t.price + ' ⭐'}</div>
+            `;
             card.onclick = () => {
-                if (socket) socket.emit('send_message', { sender: me.phone, receiver: activePeer, giftTemplateId: t.id });
+                socket.emit('send_message', { sender: me.phone, receiver: activeTarget, giftTemplateId: t.id });
                 document.getElementById('gift-modal').classList.add('hidden');
             };
             grid.appendChild(card);
@@ -316,36 +549,146 @@
         document.getElementById('gift-modal').classList.remove('hidden');
     }
 
+    function openCreateRoomModal() {
+        document.getElementById('room-modal').classList.remove('hidden');
+    }
+
+    async function createRoom() {
+        const title = document.getElementById('room-title').value;
+        const type = document.getElementById('room-type').value;
+        const res = await fetch('/api/rooms/create', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, type, creatorPhone: me.phone })
+        });
+        const data = await res.json();
+        if (data.error) return alert(data.error);
+        document.getElementById('room-title').value = '';
+        document.getElementById('room-modal').classList.add('hidden');
+        loadChats();
+    }
+
+    function openSettingsModal() {
+        document.getElementById('set-name').value = me.name;
+        document.getElementById('set-username').value = me.username || '';
+        document.getElementById('set-bio').value = me.bio || '';
+        document.getElementById('set-pin').value = '';
+        document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    async function saveSettings() {
+        const name = document.getElementById('set-name').value;
+        const username = document.getElementById('set-username').value;
+        const bio = document.getElementById('set-bio').value;
+        const newPin = document.getElementById('set-pin').value;
+
+        const res = await fetch('/api/profile/update', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: me.phone, name, username, bio, newPin })
+        });
+        const data = await res.json();
+        if (data.error) return alert(data.error);
+
+        me.name = data.name;
+        me.username = data.username;
+        me.bio = data.bio;
+        if (newPin.trim()) saveAccountSlot(me, newPin.trim());
+        updateUI();
+        document.getElementById('settings-modal').classList.add('hidden');
+        alert('Настройки профиля сохранены!');
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-theme');
+    }
+
+    function openAccountsModal() {
+        const accs = getSavedAccounts();
+        const list = document.getElementById('accounts-list');
+        list.innerHTML = '';
+        accs.forEach(a => {
+            const isCurrent = a.phone === me.phone;
+            list.innerHTML += `
+                <div class="acc-item">
+                    <div>
+                        <strong>${a.name} ${isCurrent ? '(Активен)' : ''}</strong>
+                        <div style="font-size:12px; color:var(--muted);">${a.displayPhone}</div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        ${!isCurrent ? `<button style="width:auto; padding:6px 10px; font-size:12px;" onclick="switchAccount('${a.phone}')">Войти</button>` : ''}
+                        <button style="width:auto; padding:6px 10px; font-size:12px; background:#dc2626;" onclick="removeAccount('${a.phone}')">Выйти</button>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('add-acc-btn').classList.toggle('hidden', accs.length >= 2);
+        document.getElementById('accounts-modal').classList.remove('hidden');
+    }
+
+    function switchAccount(phone) {
+        const acc = getSavedAccounts().find(a => a.phone === phone);
+        if (acc) {
+            document.getElementById('accounts-modal').classList.add('hidden');
+            activeTarget = null;
+            login(acc.displayPhone, acc.pin);
+        }
+    }
+
+    function removeAccount(phone) {
+        let accs = getSavedAccounts().filter(a => a.phone !== phone);
+        localStorage.setItem('tg_saved_accounts', JSON.stringify(accs));
+        if (accs.length === 0) {
+            location.reload();
+        } else if (me.phone === phone) {
+            switchAccount(accs[0].phone);
+        } else {
+            openAccountsModal();
+            updateUI();
+        }
+    }
+
+    function startAddAccount() {
+        if (getSavedAccounts().length >= 2) return alert('Максимум 2 аккаунта!');
+        document.getElementById('accounts-modal').classList.add('hidden');
+        document.getElementById('app').classList.add('hidden');
+        document.getElementById('step-phone').classList.remove('hidden');
+        document.getElementById('back-to-app-btn').classList.remove('hidden');
+        onCountryChange();
+    }
+
+    function cancelAddAccount() {
+        document.getElementById('step-phone').classList.add('hidden');
+        document.getElementById('back-to-app-btn').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+    }
+
     function openAdminPanel() {
         document.getElementById('admin-modal').classList.remove('hidden');
     }
 
     async function executeAdminGrant() {
-        const targetPhone = document.getElementById('adm-target').value;
+        const targetQuery = document.getElementById('adm-target').value;
         const addStars = document.getElementById('adm-stars').value;
         const grantGiftId = document.getElementById('adm-gift').value;
         const grantPremium = document.getElementById('adm-prem').checked;
 
         const res = await fetch('/api/admin/grant', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ adminPhone: me.phone, targetPhone, addStars, grantPremium, grantGiftId })
+            body: JSON.stringify({ adminPhone: me.phone, targetQuery, addStars, grantPremium, grantGiftId })
         });
         const data = await res.json();
         alert(data.error || data.message);
         if (data.success) document.getElementById('admin-modal').classList.add('hidden');
     }
 
-    if (socket) {
-        socket.on('new_message', renderMsg);
-        socket.on('user_joined', loadContacts);
-        socket.on('error_msg', alert);
-        socket.on('profile_updated', (upd) => {
-            me.stars = upd.stars;
-            me.isPremium = upd.isPremium;
-            me.inventory = upd.inventory;
-            updateUI();
-        });
-    }
+    socket.on('new_message', renderMsg);
+    socket.on('error_msg', alert);
+    socket.on('refresh_chats', loadChats);
+    socket.on('profile_updated', (upd) => {
+        me.stars = upd.stars;
+        me.isPremium = upd.isPremium;
+        me.inventory = upd.inventory;
+        updateUI();
+    });
 </script>
 </body>
 </html>
