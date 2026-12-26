@@ -89,6 +89,70 @@ async function getNextSerial() {
     return current;
 }
 
+async function getNextUserId() {
+    const row = await db.get(`SELECT val FROM counters WHERE key = 'user_serial'`);
+    const current = row ? row.val : 100001;
+    await db.run(`UPDATE counters SET val = ? WHERE key = 'user_serial'`, [current + 1]);
+    return current;
+}
+
+const RARITY_ORDER = ['Обычный', 'Редкий', 'Эпический', 'Легендарный'];
+const AVATAR_EMOJI = ['🚀','🐉','🦊','🐺','🦅','🐯','🦈','🦁','🐻','🐼','🦉','🐬','🦋','⚡','🔥','🌙'];
+
+function pickAvatarEmoji(seedStr) {
+    let sum = 0;
+    for (const ch of (seedStr || 'x')) sum += ch.codePointAt(0);
+    return AVATAR_EMOJI[sum % AVATAR_EMOJI.length];
+}
+
+// Просмотр чужого профиля (по номеру или @username)
+app.get('/api/profile/view', async (req, res) => {
+    try {
+        const q = (req.query.q || '').trim();
+        if (!q) return res.status(400).json({ error: 'Укажите номер или @username' });
+
+        let user = await db.get(`SELECT * FROM users WHERE phone = ?`, [normalize(q)]);
+        if (!user) user = await db.get(`SELECT * FROM users WHERE username = ?`, [normalizeUsername(q)]);
+        if (!user) return res.status(404).json({ error: 'Пользователь не найден' });
+
+        // Telegram-подобный цифровой юз-номер: выдаётся один раз и навсегда
+        let userId = user.userId;
+        if (!userId) {
+            userId = await getNextUserId();
+            await db.run(`UPDATE users SET userId = ? WHERE phone = ?`, [userId, user.phone]);
+        }
+
+        const inv = JSON.parse(user.inventory || '[]');
+        let bestBg = null, bestRank = -1;
+        for (const g of inv) {
+            if (g && g.type === 'NFT' && g.bgColor) {
+                const rank = RARITY_ORDER.indexOf((g.rarity || '').split(' ')[0]);
+                if (rank > bestRank) { bestRank = rank; bestBg = g; }
+            }
+        }
+
+        res.json({
+            userId,
+            phone: user.phone,
+            displayPhone: user.displayPhone,
+            name: user.name,
+            username: user.username || '',
+            bio: user.bio || '',
+            isPremium: !!user.isPremium,
+            stars: user.stars,
+            giftsCount: inv.length,
+            nftCount: inv.filter(g => g && g.type === 'NFT').length,
+            bgColor: bestBg ? bestBg.bgColor : '#182533',
+            bgName: bestBg ? bestBg.bgName : 'Стандартный фон',
+            bgRarity: bestBg ? bestBg.rarity : '—',
+            avatarEmoji: pickAvatarEmoji(user.phone),
+            isAdmin: user.phone === ADMIN_PHONE
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 // Проверка номера при входе
 app.post('/api/check-phone', async (req, res) => {
     try {
@@ -446,8 +510,10 @@ io.on('connection', (socket) => {
         // Безопасная миграция для существующих баз данных
         try { await db.exec(`ALTER TABLE users ADD COLUMN username TEXT`); } catch (e) {}
         try { await db.exec(`ALTER TABLE users ADD COLUMN bio TEXT`); } catch (e) {}
+        try { await db.exec(`ALTER TABLE users ADD COLUMN userId INTEGER`); } catch (e) {}
 
         await db.run(`INSERT OR IGNORE INTO counters (key, val) VALUES ('nft_serial', 1)`);
+        await db.run(`INSERT OR IGNORE INTO counters (key, val) VALUES ('user_serial', 100001)`);
 
         const PORT = process.env.PORT || 3000;
         server.listen(PORT, '0.0.0.0', () => {
