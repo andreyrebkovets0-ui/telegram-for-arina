@@ -69,6 +69,39 @@
         .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
         .nft-card { border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); color: white; }
         .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--bg-main); border-radius: 8px; margin-bottom: 8px; }
+    
+        /* Открытие профиля по аватару */
+        .avatar-link { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+        .avatar-link:hover { transform: scale(1.08); box-shadow: 0 0 0 3px rgba(82,140,193,.35); }
+        .msg-sender { cursor: pointer; transition: color .15s; }
+        .msg-sender:hover { color: #7eb4e4; }
+
+        /* Кнопка «назад» — только на телефоне */
+        #chat-back-btn { display: none; width: 38px; padding: 8px 0; font-size: 20px; background: transparent;
+            border: none; color: var(--text); flex-shrink: 0; cursor: pointer; }
+
+        /* Телефон: всё читается без приближения */
+        .auth-box { width: min(370px, 92vw); }
+        @media (max-width: 900px) {
+            .sidebar { width: 100%; }
+            .chat-area { display: none; }
+            #app.mobile-chat .sidebar { display: none; }
+            #app.mobile-chat .chat-area { display: flex; }
+            #chat-back-btn { display: inline-block; }
+            .action-row { flex-wrap: wrap; }
+            .mini-btn { font-size: 13px; padding: 9px 6px; }
+            .section-label { font-size: 12px; }
+            .chat-item strong { font-size: 16px; }
+            .chat-item div { font-size: 13px !important; }
+            input, select { font-size: 16px; }
+            .msg { max-width: 88%; font-size: 16px; }
+            .msg-sender { font-size: 13px; }
+            .modal-content { width: min(480px, 94vw); padding: 18px; }
+            .nft-grid { grid-template-columns: repeat(2, 1fr); }
+            .chat-header { padding: 10px 12px; gap: 8px; }
+            .chat-header strong { font-size: 16px; }
+            .input-area { padding: 10px 12px; }
+        }
     </style>
 </head>
 <body>
@@ -132,7 +165,8 @@
 
     <div class="chat-area">
         <div class="chat-header">
-            <div>
+            <button id="chat-back-btn" onclick="closeMobileChat()">←</button>
+            <div onclick="openChatHeaderProfile()" style="cursor:pointer; min-width:0;">
                 <strong id="chat-title">Избранное</strong>
                 <div id="chat-subtitle" style="font-size:12px; color:var(--muted);">облачное хранилище</div>
             </div>
@@ -442,13 +476,23 @@
         const div = document.createElement('div');
         div.className = `chat-item ${activeTarget === id ? 'active' : ''}`;
         div.onclick = () => selectTarget(id, title, subtitle, meta);
-        div.innerHTML = `<div class="avatar">${avatar}</div><div style="overflow:hidden;"><strong>${title}</strong><div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subtitle}</div></div>`;
+        const isUser = meta && meta.phone && !meta.type;
+        div.innerHTML = `<div class="avatar ${isUser ? 'avatar-link' : ''}">${avatar}</div><div style="overflow:hidden;"><strong>${title}</strong><div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subtitle}</div></div>`;
+        if (isUser) {
+            div.querySelector('.avatar').addEventListener('click', (e) => {
+                e.stopPropagation();
+                openUserProfile(meta.phone);
+            });
+        }
         document.getElementById('chat-list').appendChild(div);
     }
 
     async function selectTarget(id, title, subtitle, meta) {
         activeTarget = id;
         activeTargetMeta = meta;
+        if (window.matchMedia('(max-width: 900px)').matches) {
+            document.getElementById('app').classList.add('mobile-chat');
+        }
         document.getElementById('chat-title').innerText = title;
         document.getElementById('chat-subtitle').innerText = subtitle;
 
@@ -465,6 +509,16 @@
         msgs.forEach(renderMsg);
     }
 
+    function closeMobileChat() {
+        document.getElementById('app').classList.remove('mobile-chat');
+    }
+
+    function openChatHeaderProfile() {
+        if (activeTarget && activeTargetMeta && !activeTargetMeta.type && !activeTarget.startsWith('room_')) {
+            openUserProfile(activeTarget);
+        }
+    }
+
     function renderMsg(m) {
         const isCurrentRoom = activeTarget && activeTarget.startsWith('room_') && m.receiver === activeTarget;
         const isCurrentDirect = activeTarget && !activeTarget.startsWith('room_') &&
@@ -478,7 +532,7 @@
 
         let senderHeader = '';
         if (isCurrentRoom && !isOut) {
-            senderHeader = `<div class="msg-sender">${m.senderName || m.sender} ${m.senderUsername ? '(@' + m.senderUsername + ')' : ''}</div>`;
+            senderHeader = `<div class="msg-sender" data-sender-phone="${m.sender}">${m.senderName || m.sender} ${m.senderUsername ? '(@' + m.senderUsername + ')' : ''}</div>`;
         }
 
         if (m.gift) {
@@ -497,6 +551,8 @@
         } else {
             div.innerHTML = `${senderHeader}<div>${m.text}</div>`;
         }
+        const senderEl = div.querySelector('.msg-sender');
+        if (senderEl) senderEl.addEventListener('click', () => openUserProfile(m.sender));
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
     }
@@ -690,5 +746,6 @@
         updateUI();
     });
 </script>
+<script src="/profile-viewer.js"></script>
 </body>
 </html>
